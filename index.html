@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>NzgHuyy | Premium Developer</title>
+    
+    <meta name="description" content="Premium Developer Portfolio of NzgHuyy - Automation Specialist, iOS & Backend Coder.">
+    <meta name="theme-color" content="#0a0a0a">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        /* =========================================
+           PART 30 & 31: CORE VARIABLES & RESET
+           ========================================= */
+        :root {
+            --bg-dark: #050505;
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #3b82f6;
+            --accent-green: #10b981;
+            
+            --glass-bg: rgba(12, 12, 16, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-hover: rgba(30, 30, 36, 0.3);
+            
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            
+            /* Được cập nhật động bằng JS */
+            --player-height: 95px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html { background-color: var(--bg-dark); scroll-behavior: smooth; }
+
+        body {
+            background-color: transparent;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            /* Đảm bảo không bị Music Player che khuất nội dung cuối */
+            padding-bottom: calc(var(--player-height) + 40px + var(--safe-bottom));
+            opacity: 0; 
+            transition: opacity 0.5s ease;
+        }
+
+        body.loaded { opacity: 1; }
+        .font-code { font-family: 'Fira Code', monospace; }
+
+        /* =========================================
+           BACKGROUND SYSTEM (TRUE TRANSPARENCY)
+           ========================================= */
+        #preloader { position: fixed; inset: 0; background: var(--bg-dark); z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.6s; }
+        .spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--accent-primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        #bg-container { position: fixed; inset: 0; z-index: -2; background: #000; overflow: hidden; }
+        .bg-layer { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.5s ease; transform: scale(1.05); }
+        .bg-layer.active { opacity: 1; animation: kenBurns 25s infinite alternate; }
+        @keyframes kenBurns { 100% { transform: scale(1.1); } }
+        
+        #page-texture { position: fixed; inset: 0; background-image: url('https://github.com/NextGenSudo/Image/raw/refs/heads/main/8efcde91a7c0b19e339ded046ff70c95.jpg'); background-size: cover; opacity: 0.1; mix-blend-mode: overlay; z-index: -1; pointer-events: none; }
+
+        /* =========================================
+           PROFILE CARD & LAYOUT STRUCTURE
+           ========================================= */
+        .main-card {
+            width: 100%; 
+            max-width: 680px; 
+            margin: 24px 16px;
+            background: var(--glass-bg); 
+            backdrop-filter: blur(8px); 
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border); 
+            border-radius: 24px; 
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            position: relative; 
+            z-index: 10;
+            overflow: hidden; /* Giữ cho banner không tràn góc */
+        }
+
+        .stagger-item { opacity: 0; transform: translateY(20px); }
+
+        /* 1. Cover Image */
+        .cover-image {
+            width: 100%;
+            height: 160px;
+            background: url('https://github.com/NextGenSudo/Image/raw/refs/heads/main/3a2ea45f15f2b4e88b1b7ec8aee642cd.jpg') center/cover;
+            opacity: 0.85;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        /* 2. Profile Header Container */
+        .profile-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px 24px;
+        }
+
+        /* Avatar Wrapper - Relative với margin âm để đè lên Cover Image một cách an toàn */
+        .avatar-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-top: -60px;
+            margin-bottom: 16px;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar-decor { position: absolute; inset: -15px; pointer-events: none; z-index: 1; }
+        .deco-cloud { position: absolute; background: rgba(255, 255, 255, 0.4); filter: blur(8px); border-radius: 50%; animation: floatCloud 6s ease-in-out infinite; }
+        .cloud-1 { width: 50px; height: 35px; top: 0; left: -10px; }
+        .cloud-2 { width: 60px; height: 40px; bottom: 0; right: -15px; animation-delay: 2s; }
+        .cloud-3 { width: 40px; height: 25px; top: 30px; right: -5px; animation-delay: 1s; }
+        .deco-moon { position: absolute; top: -5px; right: 10px; width: 24px; height: 24px; border-radius: 50%; box-shadow: -6px 4px 0 0 #facc15; transform: rotate(-20deg); filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.8)); animation: moonPulse 4s ease-in-out infinite alternate; }
+        .deco-star { position: absolute; color: #fff; font-size: 16px; bottom: 5px; left: -10px; text-shadow: 0 0 10px #fff; animation: starTwinkle 2s infinite; }
+        
+        @keyframes floatCloud { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; } 50% { transform: translateY(-6px) scale(1.05); opacity: 0.6; } }
+        @keyframes moonPulse { 0% { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.6)); } 100% { filter: drop-shadow(0 0 12px rgba(250, 204, 21, 1)); } }
+        @keyframes starTwinkle { 0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+
+        .avatar-img-wrapper {
+            width: 100%; height: 100%;
+            border-radius: 50%; padding: 3px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            z-index: 2; box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+        .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid rgba(0,0,0,0.5); transition: opacity 0.5s; }
+
+        /* 3. Identity Block (Name + Verified) */
+        .identity-block {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        .profile-name { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+        .verified-badge { color: var(--accent-secondary); filter: drop-shadow(0 0 6px rgba(59, 130, 246, 1)); flex-shrink: 0; }
+
+        /* 4. Greeting Block */
+        .greeting-block {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 32px;
+            margin-bottom: 16px;
+            width: 100%;
+        }
+        .typing-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: #f1f5f9;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .cursor-blink { width: 2px; height: 14px; background: var(--accent-primary); animation: blink 1s step-end infinite; box-shadow: 0 0 4px var(--accent-primary); }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* 5. Username Block */
+        .username-block {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            width: 100%;
+            flex-wrap: wrap; /* Đề phòng màn hình quá bé */
+        }
+        .username-handle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #fff;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            white-space: nowrap;
+        }
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            color: #e2e8f0;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .copy-btn:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+        /* 6. Meta Block (Title + Location) */
+        .profile-meta {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+        .dev-title {
+            font-size: 14px;
+            color: #e2e8f0;
+            font-weight: 400;
+            line-height: 1.5;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+        }
+        .location {
+            font-size: 12px;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+
+        /* =========================================
+           SECTIONS & CARDS
+           ========================================= */
+        .section-container { width: 100%; margin-bottom: 32px; }
+        .section-title {
+            font-size: 12px; font-weight: 700; color: var(--text-muted);
+            letter-spacing: 1.5px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+            text-transform: uppercase; text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+            padding: 0 20px;
+        }
+        .section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--glass-border), transparent); margin-left: 10px; }
+
+        /* Common Card Style */
+        .glass-card {
+            background: rgba(20, 20, 24, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px;
+            transition: all 0.3s var(--ease-out);
+        }
+        .glass-card:hover {
+            background: var(--glass-hover);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Tech Stack (Grid) */
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 20px;
+        }
+        .skill-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            padding: 10px 16px;
+            border-radius: 24px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        }
+        .skill-badge:hover { border-color: var(--accent-primary); background: rgba(139, 92, 246, 0.2); }
+        .skill-badge svg { width: 16px; height: 16px; color: var(--accent-primary); }
+
+        /* About Me */
+        .about-content { padding: 0 20px; }
+        .about-text { font-size: 14px; color: #f8fafc; line-height: 1.8; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+        .about-text p { margin-bottom: 12px; }
+
+        /* Discord */
+        .discord-card { margin: 0 20px; display: flex; align-items: center; gap: 16px; }
+        .discord-icon-wrap { background: rgba(255, 255, 255, 0.1); padding: 12px; border-radius: 12px; color: var(--accent-yellow); }
+        .status-label { font-size: 10px; color: #cbd5e1; text-transform: uppercase; font-weight: 600; }
+        .status-value { font-size: 15px; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 8px; color: #fff; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+        /* Hobbies Grid */
+        .hobbies-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px; }
+        @media (min-width: 480px) { .hobbies-grid { grid-template-columns: 1fr 1fr; } }
+        .hobby-card { display: flex; align-items: center; gap: 14px; }
+        .hobby-icon { background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 10px; color: #fff; display: flex; }
+        .hobby-icon svg { width: 18px; height: 18px; }
+        .hobby-title { font-size: 14px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+        .hobby-sub { font-size: 11px; color: #cbd5e1; margin-top: 3px; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+
+        /* Dossier */
+        .dossier-card { margin: 0 20px; }
+        .dossier-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; border-bottom: 1px solid var(--glass-border); padding-bottom: 16px; }
+        .dossier-title { font-size: 18px; font-weight: 700; color: #fff; }
+        .dossier-sub { font-size: 12px; color: #e2e8f0; margin-top: 6px; }
+        .profile-badge { font-size: 10px; font-weight: 600; border: 1px solid var(--glass-border); padding: 4px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); color: #fff; white-space: nowrap; }
+        .dossier-content { font-size: 13px; color: #f8fafc; line-height: 1.7; margin-bottom: 16px; }
+        .dossier-content p { margin-bottom: 12px; }
+        .dossier-footer { display: grid; gap: 10px; font-size: 12px; }
+        .dossier-row { display: flex; flex-direction: column; gap: 4px; }
+        @media (min-width: 450px) { .dossier-row { flex-direction: row; gap: 12px; } .dossier-row span:first-child { color: #cbd5e1; min-width: 120px; } }
+        .dossier-row span:last-child { color: #fff; font-weight: 500; }
+
+        /* Connections */
+        .connections-grid { display: flex; flex-direction: column; gap: 12px; padding: 0 20px; }
+        .conn-btn { padding: 14px; border-radius: 12px; color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+        .conn-btn svg { filter: drop-shadow(0 0 2px rgba(0,0,0,0.5)); }
+
+        /* Footer */
+        .footer-info { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--glass-border); padding: 20px; font-size: 12px; font-weight: 500; color: #cbd5e1; }
+        @media (min-width: 400px) { .footer-info { flex-direction: row; justify-content: space-between; align-items: center; } }
+        .info-badge { background: rgba(255, 255, 255, 0.1); padding: 8px 14px; border-radius: 24px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--glass-border); cursor: pointer; }
+        .info-badge:hover { background: rgba(255,255,255,0.2); }
+
+        /* =========================================
+           ULTIMATE MUSIC PLAYER (ZERO OVERLAP)
+           ========================================= */
+        .music-player {
+            position: fixed; left: 50%; bottom: calc(16px + var(--safe-bottom));
+            transform: translateX(-50%) translateY(100px);
+            width: calc(100% - 32px); max-width: 640px;
+            /* Đảm bảo chiều cao được kiểm soát bởi Grid bên trong */
+            background: rgba(12, 12, 16, 0.4); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 12px 16px; z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            display: flex; flex-direction: column; gap: 10px;
+            opacity: 0; transition: transform 0.8s var(--ease-out), opacity 0.8s;
+        }
+        .music-player.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        
+        .progress-container { width: 100%; height: 4px; background: rgba(255, 255, 255, 0.2); border-radius: 2px; cursor: pointer; position: relative; }
+        .progress-bar { height: 100%; background: var(--accent-primary); border-radius: 2px; width: 0%; transition: width 0.1s linear; box-shadow: 0 0 8px var(--accent-primary); }
+        
+        /* Grid Layout cho Player Controls */
+        .player-controls-grid {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) auto; /* Disc | Text (co giãn) | Nút điều khiển */
+            align-items: center;
+            gap: 12px;
+        }
+
+        .disc-wrapper { position: relative; width: 44px; height: 44px; }
+        .disc-icon { width: 100%; height: 100%; border-radius: 50%; background: #111; border: 2px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; color: #9ca3af; }
+        .disc-icon.spinning { animation: spin 4s linear infinite; }
+        
+        .equalizer { position: absolute; bottom: -2px; right: -2px; display: flex; align-items: flex-end; gap: 1.5px; height: 12px; background: rgba(0,0,0,0.8); padding: 2px; border-radius: 3px; opacity: 0; transition: opacity 0.3s; }
+        .equalizer.active { opacity: 1; }
+        .eq-bar { width: 2px; background: var(--accent-primary); border-radius: 1px; animation: eqAnim 1s ease-in-out infinite alternate; }
+        .eq-bar:nth-child(1) { height: 30%; animation-duration: 0.7s; }
+        .eq-bar:nth-child(2) { height: 80%; animation-duration: 0.9s; }
+        .eq-bar:nth-child(3) { height: 50%; animation-duration: 0.6s; }
+        .eq-bar:nth-child(4) { height: 100%; animation-duration: 0.8s; }
+        @keyframes eqAnim { 0% { height: 20%; } 100% { height: 100%; } }
+
+        .track-text { 
+            display: flex; flex-direction: column; 
+            min-width: 0; /* CỰC KỲ QUAN TRỌNG: Để text-overflow hoạt động */
+            overflow: hidden; 
+        }
+        .track-name { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-artist { font-size: 12px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .main-buttons { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+        .ctrl-btn { background: transparent; border: none; color: #e2e8f0; cursor: pointer; padding: 6px; border-radius: 50%; transition: all 0.2s; display: flex; }
+        .ctrl-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+        .ctrl-btn.active { color: var(--accent-primary); }
+        
+        .play-btn { width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; transition: all 0.3s; border: none; cursor: pointer; box-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        .play-btn:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(255,255,255,0.5); }
+
+        /* =========================================
+           COMMAND PALETTE & TOAST
+           ========================================= */
+        .cmd-palette-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; justify-content: center; align-items: flex-start; padding-top: 15vh; opacity: 0; visibility: hidden; transition: all 0.2s; }
+        .cmd-palette-overlay.active { opacity: 1; visibility: visible; }
+        .cmd-palette { width: 100%; max-width: 500px; background: rgba(20, 20, 24, 0.95); border: 1px solid var(--glass-border); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: translateY(-20px); transition: transform 0.2s; }
+        .cmd-palette-overlay.active .cmd-palette { transform: translateY(0); }
+        .cmd-input-wrapper { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--glass-border); gap: 10px; }
+        .cmd-input { background: transparent; border: none; outline: none; color: #fff; font-size: 16px; width: 100%; }
+        .cmd-list { max-height: 300px; overflow-y: auto; padding: 8px; }
+        .cmd-item { padding: 10px 12px; border-radius: 8px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-muted); font-size: 14px; transition: background 0.1s; }
+        .cmd-item:hover, .cmd-item.selected { background: rgba(139, 92, 246, 0.2); color: #fff; }
+        .cmd-item svg { width: 16px; height: 16px; }
+
+        #toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-100px) scale(0.9); background: rgba(16, 185, 129, 0.9); color: #fff; padding: 12px 24px; border-radius: 12px; font-size: 14px; font-weight: 600; transition: all 0.4s var(--ease-out); z-index: 9999; display: flex; align-items: center; gap: 8px; opacity: 0; }
+        #toast.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <div id="preloader"><div class="spinner"></div></div>
+    
+    <div id="bg-container">
+        <div class="bg-layer active" id="bg1"></div>
+        <div class="bg-layer" id="bg2"></div>
+    </div>
+    <div id="page-texture"></div>
+
+    <div class="main-card" id="main-card">
+        <!-- 1. Cover Image -->
+        <div class="cover-image stagger-item"></div>
+
+        <!-- 2. Profile Header (Natural Flow) -->
+        <header class="profile-header">
+            
+            <!-- Avatar -->
+            <div class="avatar-wrapper stagger-item">
+                <div class="avatar-decor">
+                    <div class="deco-cloud cloud-1"></div>
+                    <div class="deco-cloud cloud-2"></div>
+                    <div class="deco-cloud cloud-3"></div>
+                    <div class="deco-moon"></div>
+                    <div class="deco-star">✦</div>
+                </div>
+                <div class="avatar-img-wrapper">
+                    <img src="" alt="Avatar" class="avatar-img" id="avatar-img">
+                </div>
+            </div>
+
+            <!-- Identity -->
+            <div class="identity-block stagger-item">
+                <h1 class="profile-name text-rainbow">NzgHuyy</h1>
+                <svg class="verified-badge" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+
+            <!-- Greeting -->
+            <div class="greeting-block stagger-item">
+                <div class="typing-text">
+                    <span id="typing-text-content"></span>
+                    <div class="cursor-blink"></div>
+                </div>
+            </div>
+
+            <!-- Username -->
+            <div class="username-block stagger-item">
+                <span class="username-handle">@MixiTechVN</span>
+                <button class="copy-btn interactive" id="copy-btn" onclick="copyUsername()">
+                    <i data-lucide="copy" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+
+            <!-- Meta -->
+            <div class="profile-meta stagger-item">
+                <div class="dev-title">Coder Developer • Automation Specialist • iOS & Backend</div>
+                <div class="location"><i data-lucide="map-pin" style="width: 12px; height: 12px;"></i> Việt Nam</div>
+            </div>
+        </header>
+
+        <!-- 3. Tech Stack -->
+        <section class="section-container stagger-item">
+            <div class="section-title"><i data-lucide="code-2" style="width: 14px;"></i> TECH STACK</div>
+            <div class="skills-grid">
+                <div class="skill-badge interactive" onclick="ToastManager.show('Python: Automation & Scripting')"><i data-lucide="terminal"></i> Python</div>
+                <div class="skill-badge interactive" onclick="ToastManager.show('C/C++: Performance & Logic')"><i data-lucide="cpu"></i> C / C++</div>
+                <div class="skill-badge interactive" onclick="ToastManager.show('JavaScript: Web & Node.js')"><i data-lucide="hexagon"></i> JavaScript</div>
+                <div class="skill-badge interactive" onclick="ToastManager.show('Luau: Roblox Scripting')"><i data-lucide="gamepad-2"></i> Luau</div>
+                <div class="skill-badge interactive" onclick="ToastManager.show('JSON: Data Structure')"><i data-lucide="file-json"></i> JSON</div>
+                <div class="skill-badge interactive" onclick="ToastManager.show('iOS Jailbreak: Theos Tweaks')"><i data-lucide="apple"></i> iOS JB</div>
+                <div class="skill-badge interactive" onclick="ToastManager.show('Android Root: Mods & System')"><i data-lucide="smartphone"></i> Android Root</div>
+            </div>
+        </section>
+
+        <!-- 4. About Me -->
+        <section class="section-container stagger-item">
+            <div class="section-title"><i data-lucide="user" style="width: 14px;"></i> ABOUT ME</div>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Xin chào! Mình là NzgHuyy.</p>
+                    <p>Mình yêu thích lập trình, đặc biệt là Python, C/C++, JavaScript, Luau và JSON. Mình thường nghiên cứu iOS Jailbreak, Android Root và phát triển các Script cho Roblox.</p>
+                    <p>Mình thích viết code, khám phá công nghệ, tối ưu hệ thống và biến những ý tưởng thú vị thành sản phẩm thực tế.</p>
+                    <p>Ngoài lập trình, mình thích chill một mình, nghe nhạc và đặc biệt yêu thích những thứ dễ thương.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Discord Presence -->
+        <section class="section-container stagger-item">
+            <div class="section-title"><i data-lucide="disc" style="width: 14px;"></i> DISCORD PRESENCE</div>
+            <div class="discord-card glass-card">
+                <div class="discord-icon-wrap"><i data-lucide="zap" style="width: 20px;"></i></div>
+                <div>
+                    <div class="status-label">CURRENT STATUS</div>
+                    <div class="status-value" id="discord-status"><span class="status-dot"></span> Status: IDLE • Available</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Hobbies -->
+        <section class="section-container stagger-item">
+            <div class="section-title"><i data-lucide="heart" style="width: 14px;"></i> MY VIBES & HOBBIES</div>
+            <div class="hobbies-grid">
+                <div class="hobby-card glass-card interactive">
+                    <div class="hobby-icon"><i data-lucide="terminal"></i></div>
+                    <div><div class="hobby-title">Python & Scripting</div><div class="hobby-sub">Automation • Tools • Logic</div></div>
+                </div>
+                <div class="hobby-card glass-card interactive">
+                    <div class="hobby-icon"><i data-lucide="cpu"></i></div>
+                    <div><div class="hobby-title">C / C++ Dev</div><div class="hobby-sub">Performance • System</div></div>
+                </div>
+                <div class="hobby-card glass-card interactive">
+                    <div class="hobby-icon"><i data-lucide="hexagon"></i></div>
+                    <div><div class="hobby-title">JS & Backend</div><div class="hobby-sub">APIs • Services • Realtime</div></div>
+                </div>
+                <div class="hobby-card glass-card interactive">
+                    <div class="hobby-icon"><i data-lucide="gamepad-2"></i></div>
+                    <div><div class="hobby-title">Luau & Roblox</div><div class="hobby-sub">Scripts • Modules • Speed</div></div>
+                </div>
+                <div class="hobby-card glass-card interactive">
+                    <div class="hobby-icon"><i data-lucide="apple"></i></div>
+                    <div><div class="hobby-title">iOS Jailbreak</div><div class="hobby-sub">Tweaks • Mobile • System</div></div>
+                </div>
+                <div class="hobby-card glass-card interactive">
+                    <div class="hobby-icon"><i data-lucide="smartphone"></i></div>
+                    <div><div class="hobby-title">Android Root</div><div class="hobby-sub">Mods • System • Tweaks</div></div>
+                </div>
+                <div class="hobby-card glass-card interactive">
+                    <div class="hobby-icon"><i data-lucide="file-json"></i></div>
+                    <div><div class="hobby-title">JSON & Automation</div><div class="hobby-sub">Data • Structure • Logic</div></div>
+                </div>
+                <div class="hobby-card glass-card interactive">
+                    <div class="hobby-icon"><i data-lucide="coffee"></i></div>
+                    <div><div class="hobby-title">Cute Things & Chill</div><div class="hobby-sub">Music • Vibes • Relax</div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Dossier -->
+        <section class="section-container stagger-item">
+            <div class="section-title"><i data-lucide="terminal-square" style="width: 14px;"></i> DEVELOPER DOSSIER</div>
+            <div class="dossier-card glass-card">
+                <div class="dossier-header">
+                    <div>
+                        <div class="dossier-title">NzgHuyy (@MixiTechVN)</div>
+                        <div class="dossier-sub">Software Developer • Reverse Engineering</div>
+                    </div>
+                    <div class="profile-badge">INFO</div>
+                </div>
+                <div class="dossier-content">
+                    <p>Mình luôn hướng tới việc tối ưu hóa hiệu năng, viết code gọn gàng (Clean Architecture) và biến những ý tưởng phức tạp thành sản phẩm mượt mà, ổn định.</p>
+                </div>
+                <div class="dossier-footer">
+                    <div class="dossier-row"><span>Ngôn ngữ chính</span><span>Python • C/C++ • JS • Luau</span></div>
+                    <div class="dossier-row"><span>Lĩnh vực</span><span>Automation • Bots • iOS Tweaks</span></div>
+                    <div class="dossier-row"><span>Phong cách</span><span>Minimalist • High Performance</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. Connections -->
+        <section class="section-container stagger-item">
+            <div class="section-title"><i data-lucide="link" style="width: 14px;"></i> DIRECT CONNECTIONS</div>
+            <div class="connections-grid">
+                <a href="https://discord.com/users/YOUR_ID" target="_blank" class="conn-btn glass-card interactive">
+                    <i data-lucide="disc" style="width: 18px;"></i> Discord
+                </a>
+                <a href="https://github.com/YourGithub" target="_blank" class="conn-btn glass-card interactive">
+                    <i data-lucide="github" style="width: 18px;"></i> GitHub
+                </a>
+            </div>
+        </section>
+
+        <!-- 9. Footer -->
+        <footer class="footer-info stagger-item">
+            <div class="info-badge" style="cursor: default;">
+                <i data-lucide="clock" style="width: 14px;"></i>
+                <span id="clock">00:00:00 (GMT+7)</span>
+            </div>
+            <div class="info-badge interactive" onclick="CommandPalette.open()">
+                <i data-lucide="command" style="width: 14px;"></i>
+                <span>Ctrl + K</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ULTIMATE MUSIC PLAYER -->
+    <div class="music-player" id="music-player">
+        <div class="progress-container" onclick="MusicEngine.seek(event)">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="player-controls-grid">
+            <!-- Track Info -->
+            <div class="disc-wrapper">
+                <div class="disc-icon" id="disc-icon"><i data-lucide="disc-3" style="width: 18px;"></i></div>
+                <div class="equalizer" id="equalizer"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
+            </div>
+            <div class="track-text">
+                <div class="track-name" id="track-name">Đang tải...</div>
+                <div class="track-artist" id="track-artist">...</div>
+            </div>
+
+            <!-- Controls -->
+            <div class="main-buttons">
+                <button class="ctrl-btn interactive" id="btn-shuffle" onclick="MusicEngine.toggleShuffle()"><i data-lucide="shuffle" style="width: 18px;"></i></button>
+                <button class="ctrl-btn interactive" onclick="MusicEngine.prev()"><i data-lucide="skip-back" style="width: 20px;"></i></button>
+                <button class="play-btn interactive" id="play-btn" onclick="MusicEngine.togglePlay()">
+                    <i data-lucide="play" id="play-icon" style="width: 16px; margin-left: 2px;"></i>
+                </button>
+                <button class="ctrl-btn interactive" onclick="MusicEngine.next()"><i data-lucide="skip-forward" style="width: 20px;"></i></button>
+                <button class="ctrl-btn interactive" id="btn-repeat" onclick="MusicEngine.toggleRepeat()"><i data-lucide="repeat" style="width: 18px;"></i></button>
+            </div>
+        </div>
+        <audio id="audio-player"></audio>
+    </div>
+
+    <!-- Command Palette -->
+    <div class="cmd-palette-overlay" id="cmd-palette">
+        <div class="cmd-palette">
+            <div class="cmd-input-wrapper">
+                <i data-lucide="search" style="width: 20px; color: var(--text-muted);"></i>
+                <input type="text" class="cmd-input" id="cmd-input" placeholder="Type a command or search...">
+            </div>
+            <div class="cmd-list" id="cmd-list"></div>
+        </div>
+    </div>
+
+    <div id="toast"><i data-lucide="check-circle" style="width: 18px;"></i><span id="toast-text">Đã copy!</span></div>
+
+    <script>
+        /* =========================================
+           JAVASCRIPT ARCHITECTURE
+           ========================================= */
+        
+        // Đảm bảo CSS được áp dụng cho Rainbow Text
+        const style = document.createElement('style');
+        style.innerHTML = `
+            .text-rainbow {
+                background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8f00ff);
+                background-size: 200% auto;
+                -webkit-background-clip: text;
+                color: transparent;
+                animation: rainbowShift 4s linear infinite;
+            }
+            @keyframes rainbowShift { to { background-position: 200% center; } }
+        `;
+        document.head.appendChild(style);
+
+        const CONFIG = {
+            backgrounds: [
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/3a2ea45f15f2b4e88b1b7ec8aee642cd.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/4fb978ac284113ba5db3872292fa5863.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/5ff0cdf57e9de18842ba0e3f4f42cd46.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/77b3f8e42dbc6117fe9206dc0f99de66.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/abc3d13e7b2064a876a9639777907076.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/bb2b9ada14d82dd1553edaec1a89c25c.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/c291e6c889ad512d6c8621aac854f7c3.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/e31ebf36d7ef26213061e0c5198898b1.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/ff53b342a58caf7c9d3396a09daa06a9.jpg"
+            ],
+            avatars: [
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/4c09c49782a7bedb71b070f2099e73d0.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/6f667156c9b89129284dcbb1f2b7a749.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/760d093cdd6e0e86c9fa3263d718047d.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/adc6b4aa567a624364258da9ef6338ce.jpg",
+                "https://github.com/NextGenSudo/Image/raw/refs/heads/main/797ef7218c1bc5d5de454140054ff8c6.jpg"
+            ],
+            typingPhrases: [
+                "Passionate Developer.", "Roblox Script Creator.", "Python Enthusiast.", 
+                "Luau Developer.", "iOS Jailbreak Explorer.", "Android Root Enthusiast.", 
+                "Just Chilling Alone.", "Love Everything Cute ♡", "Always Building Something."
+            ],
+            playlist: [
+                { title: "Thế Giới X Giây", artist: "Ca Cao Gót Máu Đỏ", src: "https://github.com/NextGenSudo/Music/raw/refs/heads/main/2thegioixgiaycaogotmaudo.m4a" },
+                { title: "Duyên Âm", artist: "Unknown", src: "https://github.com/NextGenSudo/Music/raw/refs/heads/main/duyenam.m4a" },
+                { title: "Gái Tây Gốc Việt", artist: "Unknown", src: "https://github.com/NextGenSudo/Music/raw/refs/heads/main/gaitaygocviet.m4a" },
+                { title: "Lỡ Thương Một Người", artist: "Unknown", src: "https://github.com/NextGenSudo/Music/raw/refs/heads/main/lothuong1nguoi.m4a" },
+                { title: "Nắng X Giờ", artist: "Unknown", src: "https://github.com/NextGenSudo/Music/raw/refs/heads/main/nangxgio.m4a" },
+                { title: "Eternal Longing", artist: "POWER (Slowed)", src: "https://github.com/NextGenSudo/Music/raw/refs/heads/main/Eternallonging-POWER(Slowed).m4a" },
+                { title: "FEVER FUNK", artist: "Unknown", src: "https://github.com/NextGenSudo/Music/raw/refs/heads/main/FEVERFUNK.m4a" }
+            ]
+        };
+
+        // 1. Toast Manager
+        const ToastManager = {
+            el: document.getElementById('toast'),
+            textEl: document.getElementById('toast-text'),
+            timeout: null,
+            show(msg) {
+                this.textEl.innerText = msg;
+                this.el.classList.add('show');
+                clearTimeout(this.timeout);
+                this.timeout = setTimeout(() => this.el.classList.remove('show'), 2500);
+            }
+        };
+
+        // 2. Background & Avatar Manager
+        const BackgroundManager = {
+            bgIndex: Math.floor(Math.random() * CONFIG.backgrounds.length),
+            avtIndex: Math.floor(Math.random() * CONFIG.avatars.length),
+            layer: 1,
+            init() {
+                document.getElementById('bg1').style.backgroundImage = `url(${CONFIG.backgrounds[this.bgIndex]})`;
+                document.getElementById('avatar-img').src = CONFIG.avatars[this.avtIndex];
+                setInterval(() => this.rotate(), 30000);
+            },
+            rotate() {
+                // Background
+                let nextBg = Math.floor(Math.random() * CONFIG.backgrounds.length);
+                while (nextBg === this.bgIndex && CONFIG.backgrounds.length > 1) nextBg = Math.floor(Math.random() * CONFIG.backgrounds.length);
+                this.bgIndex = nextBg;
+                
+                const nextLayer = this.layer === 1 ? 2 : 1;
+                const nextEl = document.getElementById(`bg${nextLayer}`);
+                const currEl = document.getElementById(`bg${this.layer}`);
+                
+                const img = new Image();
+                img.src = CONFIG.backgrounds[this.bgIndex];
+                img.onload = () => {
+                    nextEl.style.backgroundImage = `url(${CONFIG.backgrounds[this.bgIndex]})`;
+                    nextEl.classList.add('active');
+                    currEl.classList.remove('active');
+                    this.layer = nextLayer;
+                };
+
+                // Avatar
+                let nextAvt = Math.floor(Math.random() * CONFIG.avatars.length);
+                while (nextAvt === this.avtIndex && CONFIG.avatars.length > 1) nextAvt = Math.floor(Math.random() * CONFIG.avatars.length);
+                this.avtIndex = nextAvt;
+                
+                const avtImg = document.getElementById('avatar-img');
+                avtImg.style.opacity = 0;
+                setTimeout(() => {
+                    avtImg.src = CONFIG.avatars[this.avtIndex];
+                    avtImg.style.opacity = 1;
+                }, 500);
+            }
+        };
+
+        // 3. Typography Engine (Typing)
+        const TypographyEngine = {
+            phraseIdx: 0,
+            charIdx: 0,
+            isDeleting: false,
+            speed: 100,
+            el: document.getElementById('typing-text-content'),
+            init() {
+                this.type();
+            },
+            type() {
+                const currentPhrase = CONFIG.typingPhrases[this.phraseIdx];
+                if (this.isDeleting) {
+                    this.el.innerText = currentPhrase.substring(0, this.charIdx - 1);
+                    this.charIdx--;
+                } else {
+                    this.el.innerText = currentPhrase.substring(0, this.charIdx + 1);
+                    this.charIdx++;
+                }
+
+                let typeSpeed = this.isDeleting ? this.speed / 2 : this.speed;
+
+                if (!this.isDeleting && this.charIdx === currentPhrase.length) {
+                    typeSpeed = 2000;
+                    this.isDeleting = true;
+                } else if (this.isDeleting && this.charIdx === 0) {
+                    this.isDeleting = false;
+                    this.phraseIdx = (this.phraseIdx + 1) % CONFIG.typingPhrases.length;
+                    typeSpeed = 500;
+                }
+
+                setTimeout(() => this.type(), typeSpeed);
+            }
+        };
+
+        // 4. Music Engine
+        const MusicEngine = {
+            audio: document.getElementById('audio-player'),
+            currTrack: 0,
+            isPlaying: false,
+            isShuffle: false,
+            isRepeat: false,
+            init() {
+                this.load(this.currTrack);
+                this.audio.volume = 0.5;
+                this.audio.addEventListener('timeupdate', () => this.updateProgress());
+                this.audio.addEventListener('ended', () => {
+                    if (this.isRepeat) {
+                        this.audio.currentTime = 0;
+                        this.audio.play();
+                    } else {
+                        this.next();
+                    }
+                });
+            },
+            load(idx) {
+                this.audio.src = CONFIG.playlist[idx].src;
+                document.getElementById('track-name').innerText = CONFIG.playlist[idx].title;
+                document.getElementById('track-artist').innerText = CONFIG.playlist[idx].artist;
+                document.getElementById('progress-bar').style.width = '0%';
+            },
+            togglePlay() {
+                const icon = document.getElementById('play-icon');
+                const disc = document.getElementById('disc-icon');
+                const eq = document.getElementById('equalizer');
+
+                if (this.isPlaying) {
+                    this.audio.pause();
+                    icon.setAttribute('data-lucide', 'play');
+                    disc.classList.remove('spinning');
+                    eq.classList.remove('active');
+                } else {
+                    this.audio.play().then(() => {
+                        icon.setAttribute('data-lucide', 'pause');
+                        disc.classList.add('spinning');
+                        eq.classList.add('active');
+                    }).catch(() => ToastManager.show('Trình duyệt chặn Autoplay!'));
+                }
+                this.isPlaying = !this.isPlaying;
+                lucide.createIcons();
+            },
+            next() {
+                if (this.isShuffle) this.currTrack = Math.floor(Math.random() * CONFIG.playlist.length);
+                else this.currTrack = (this.currTrack + 1) % CONFIG.playlist.length;
+                this.load(this.currTrack);
+                if (this.isPlaying) this.audio.play();
+                else this.togglePlay();
+            },
+            prev() {
+                this.currTrack = (this.currTrack - 1 + CONFIG.playlist.length) % CONFIG.playlist.length;
+                this.load(this.currTrack);
+                if (this.isPlaying) this.audio.play();
+                else this.togglePlay();
+            },
+            updateProgress() {
+                if (this.audio.duration) {
+                    const p = (this.audio.currentTime / this.audio.duration) * 100;
+                    document.getElementById('progress-bar').style.width = `${p}%`;
+                }
+            },
+            seek(e) {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const p = (e.clientX - rect.left) / rect.width;
+                if (this.audio.duration) this.audio.currentTime = p * this.audio.duration;
+            },
+            toggleShuffle() {
+                this.isShuffle = !this.isShuffle;
+                document.getElementById('btn-shuffle').classList.toggle('active', this.isShuffle);
+                ToastManager.show(`Shuffle: ${this.isShuffle ? 'ON' : 'OFF'}`);
+            },
+            toggleRepeat() {
+                this.isRepeat = !this.isRepeat;
+                document.getElementById('btn-repeat').classList.toggle('active', this.isRepeat);
+                ToastManager.show(`Repeat: ${this.isRepeat ? 'ON' : 'OFF'}`);
+            }
+        };
+
+        // 5. Command Palette
+        const CommandPalette = {
+            overlay: document.getElementById('cmd-palette'),
+            input: document.getElementById('cmd-input'),
+            list: document.getElementById('cmd-list'),
+            commands: [
+                { name: "Copy Username", icon: "copy", action: () => copyUsername() },
+                { name: "Toggle Music", icon: "play", action: () => MusicEngine.togglePlay() },
+                { name: "Next Track", icon: "skip-forward", action: () => MusicEngine.next() },
+            ],
+            init() {
+                window.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                        e.preventDefault();
+                        this.open();
+                    }
+                    if (e.key === 'Escape' && this.overlay.classList.contains('active')) {
+                        this.close();
+                    }
+                });
+
+                this.input.addEventListener('input', (e) => this.render(e.target.value));
+                this.overlay.addEventListener('click', (e) => {
+                    if (e.target === this.overlay) this.close();
+                });
+            },
+            open() {
+                this.overlay.classList.add('active');
+                this.input.value = '';
+                this.render('');
+                this.input.focus();
+            },
+            close() {
+                this.overlay.classList.remove('active');
+            },
+            render(query) {
+                this.list.innerHTML = '';
+                const filtered = this.commands.filter(c => c.name.toLowerCase().includes(query.toLowerCase()));
+                
+                filtered.forEach((cmd, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'cmd-item' + (idx === 0 ? ' selected' : '');
+                    div.innerHTML = `<i data-lucide="${cmd.icon}"></i> ${cmd.name}`;
+                    div.onclick = () => {
+                        cmd.action();
+                        this.close();
+                    };
+                    this.list.appendChild(div);
+                });
+                lucide.createIcons();
+            }
+        };
+
+        // Utilities
+        function copyUsername() {
+            navigator.clipboard.writeText('@MixiTechVN').then(() => {
+                ToastManager.show('Đã copy Username!');
+                const btn = document.getElementById('copy-btn');
+                btn.innerHTML = '<i data-lucide="check" style="width: 16px; color: #10b981;"></i>';
+                lucide.createIcons();
+                setTimeout(() => {
+                    btn.innerHTML = '<i data-lucide="copy" style="width: 16px;"></i>';
+                    lucide.createIcons();
+                }, 2000);
+            });
+        }
+
+        /* =========================================
+           PART 30: OVERLAP DETECTOR & RESIZE OBSERVER
+           ========================================= */
+        function checkOverlaps() {
+            // Chỉ kiểm tra các khối text chính trong luồng tài liệu
+            const elements = [
+                document.querySelector('.identity-block'),
+                document.querySelector('.greeting-block'),
+                document.querySelector('.username-block'),
+                document.querySelector('.profile-meta')
+            ].filter(el => el); // Lọc bỏ null
+
+            let hasOverlap = false;
+            for(let i = 0; i < elements.length - 1; i++) {
+                const rect1 = elements[i].getBoundingClientRect();
+                const rect2 = elements[i+1].getBoundingClientRect();
+                // Nếu đáy của phần tử trên lớn hơn đỉnh của phần tử dưới (trừ hao 2px do làm tròn)
+                if (rect1.bottom > rect2.top + 2) {
+                    console.warn(`[LỖI OVERLAP] '${elements[i].className}' đè lên '${elements[i+1].className}'`);
+                    hasOverlap = true;
+                }
+            }
+            if (!hasOverlap) console.log("✅ Layout Check: Không phát hiện chồng chéo văn bản.");
+        }
+
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            
+            // Khởi tạo Preloader
+            setTimeout(() => {
+                document.getElementById('preloader').style.opacity = 0;
+                document.body.classList.add('loaded');
+                setTimeout(() => document.getElementById('preloader').style.display = 'none', 500);
+                
+                // Hiệu ứng Entrance
+                const tl = gsap.timeline();
+                tl.to('.music-player', { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" });
+                tl.to('.stagger-item', { y: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: "power3.out" }, "-=0.6");
+                
+                // Chạy kiểm tra overlap sau khi animation kết thúc
+                setTimeout(checkOverlaps, 1000);
+            }, 500);
+
+            // Khởi tạo các module
+            BackgroundManager.init();
+            TypographyEngine.init();
+            MusicEngine.init();
+            CommandPalette.init();
+
+            // ResizeObserver cho Music Player để tự động cập nhật padding body
+            const playerEl = document.getElementById('music-player');
+            const resizeObserver = new ResizeObserver(entries => {
+                for (let entry of entries) {
+                    // Cập nhật biến CSS chứa chiều cao thực tế của player
+                    document.documentElement.style.setProperty('--player-height', `${entry.contentRect.height}px`);
+                }
+            });
+            resizeObserver.observe(playerEl);
+
+            // Custom Cursor & Magnetic Tilt
+            if (!('ontouchstart' in window)) {
+                const cursorDot = document.getElementById('cursor-dot');
+                const cursorOutline = document.getElementById('cursor-outline');
+                
+                window.addEventListener('mousemove', (e) => {
+                    gsap.to(cursorDot, { x: e.clientX, y: e.clientY, duration: 0.1 });
+                    gsap.to(cursorOutline, { x: e.clientX, y: e.clientY, duration: 0.3, ease: "power2.out" });
+                });
+
+                document.querySelectorAll('.interactive, a, button').forEach(el => {
+                    el.addEventListener('mouseenter', () => cursorOutline.classList.add('hovering'));
+                    el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hovering'));
+                });
+
+                const card = document.getElementById('main-card');
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    gsap.to(card, {
+                        rotationX: ((y - centerY) / centerY) * -1.5, // Giảm độ nghiêng
+                        rotationY: ((x - centerX) / centerX) * 1.5,
+                        transformPerspective: 1500,
+                        ease: "power2.out",
+                        duration: 0.5
+                    });
+                });
+                card.addEventListener('mouseleave', () => {
+                    gsap.to(card, { rotationX: 0, rotationY: 0, duration: 0.8, ease: "power3.out" });
+                });
+            }
+
+            // Digital Clock
+            setInterval(() => {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false });
+                document.getElementById('clock').innerText = `${timeString} (GMT+7)`;
+            }, 1000);
+
+            // Autoplay interaction handler
+            document.body.addEventListener('click', function initAudio() {
+                if (!MusicEngine.isPlaying) MusicEngine.togglePlay();
+                document.body.removeEventListener('click', initAudio);
+            }, { once: true });
+        });
+    </script>
+</body>
+</html>
